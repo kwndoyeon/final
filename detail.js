@@ -268,6 +268,7 @@
   const BIG_M = 28;    // 큰 한자와 바깥 끝 사이 (낮·밤 똑같이)
   // 세로 위치 — 모든 권역 똑같이 [낮, 밤]. 0 = 첫 화면 맨 위, 1 = 첫 화면 맨 아래
   const BIG_AT = [0, 0.98];
+  const BIG_SWAP = [3, 4, 6, 8];      // 이 권역들은 낮·밤 자리를 서로 바꿈 (낮 = 아래, 밤 = 위)
   /* 장소 이름 줄 나누기: 폭 maxW 안에 들어가는 가장 적은 줄 수(최대 3줄), 그중 가장 긴 줄이 가장 짧은 나누기 */
   const measCtx = document.createElement('canvas').getContext('2d');
   function fitLines(text, fs, maxW) {
@@ -428,7 +429,7 @@
       }
       return e;
     };
-    [['晝', '#fff', -1], ['夜', '#0a0a0a', 1]].forEach(([ch, col, dir], si) => {
+    if (state.mode !== 'city') [['晝', '#fff', -1], ['夜', '#0a0a0a', 1]].forEach(([ch, col, dir], si) => {
       let best = null;
       for (let cy = AX + 24 + fs / 2; cy <= visB - fs / 2; cy += 4) {
         let ov = 0;
@@ -436,7 +437,8 @@
         if (!best || ov < best.ov - 1) best = { ov, cy };
       }
       if (!best) return;
-      best.cy = AX + 24 + fs / 2 + (visB - fs - AX - 24) * BIG_AT[si];      // 모든 권역 같은 자리
+      const at = BIG_SWAP.includes(zoneId) ? BIG_AT[1 - si] : BIG_AT[si];
+      best.cy = AX + 24 + fs / 2 + (visB - fs - AX - 24) * at;
       svg.insert('text', '.hour-photos').attr('class', 'bigchar').attr('x', dir < 0 ? xL(10) + BIG_M : xR(10) - BIG_M).attr('y', best.cy)
         .attr('text-anchor', dir < 0 ? 'start' : 'end').attr('dominant-baseline', 'central').attr('font-size', fs).attr('fill', col).text(ch);
     });
